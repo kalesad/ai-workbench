@@ -1,87 +1,28 @@
-# AI Workbench · 多模型 AI 对话工作台
+# AI 工作台 · 思维陈列室
+本地多模型 AI 工作台的原创前端重设计。原始模型配置及 SDK 调用封装 `llm_caller.py`、命令行程序和 C++ 示例保留。网页改用 FastAPI 轻量接口与原生 HTML/CSS/JS，旧 Gradio 页面不再使用。
 
-一个本地运行的「多模型对比」工作台：把 DeepSeek、豆包、通义千问、GPT、Kimi、Claude、Gemini、GLM 等大模型的 API 统一到一个接口，再通过网页界面同时问多个模型，让它们互相挑错、最后由裁判模型汇总答案。
+## 启动（Windows）
+1. 解压至独立目录，将旧工作台的 **.env** 复制到新目录。安全起见，新压缩包不包含原有密钥或虚拟环境；不需要重新申请已有 Key。
+2. 双击 `启动AI工作台.bat`，首次会安装 Python 依赖。需要已安装 Python 3.10+（建议 3.11/3.12）并能访问 Python 包源。
+3. 浏览器访问 http://127.0.0.1:7860/ 。关闭命令行窗口即停止服务。
 
-## 功能
-
-- **单模型对话**：选一个模型，正常多轮聊天，支持图片输入
-- **多模型对比**：同一个问题同时发给多个模型，答案并排显示
-- **专家会诊**：一个模型初答 → 多个模型挑错补充 → 裁判模型汇总最终答案
-- **统一调用层**：`llm_caller.py` 把 8 家厂商的 API 差异封装成一个 `chat(model_name, messages) -> str`
-- **命令行版**：`chat_cli.py`，不想开浏览器时直接在终端对话
-- **C++ 客户端**：`cpp/` 下是纯 C++ 调用 OpenAI 兼容接口的示例（cpr + nlohmann/json）
-- **启动脚本**：`启动AI工作台.bat` 一键起服务并打开浏览器，端口被占时自动清理残留进程
-
-## 支持的模型
-
-| 简称 | 厂商 | 默认模型 |
-|------|------|----------|
-| deepseek | DeepSeek | deepseek-chat |
-| doubao | 火山方舟 | doubao-seed-2-1-turbo |
-| seed | 火山方舟 | doubao-seed-2-1-pro |
-| qwen | 阿里云百炼 | qwen-plus |
-| openai | OpenAI | gpt-4o-mini |
-| kimi | 月之暗面 | kimi-k2.6 |
-| glm | 智谱 AI | glm-4-flash |
-| claude / gemini | Anthropic / Google | 按需配置 |
-
-具体模型名在 `llm_caller.py` 顶部的 `MODEL_CONFIG` 里改。
-
-## 目录结构
-
-```
-AI工作台/
-├── chat_web.py          # Gradio 网页界面（单模型 / 多模型对比 / 专家会诊）
-├── chat_cli.py          # 命令行对话版
-├── llm_caller.py        # 统一大模型调用器（8 家厂商 + 图片编码）
-├── test_all_models.py   # 批量测试哪些模型 Key 可用
-├── cpp/                 # C++ 调用示例（CMake 工程）
-├── app.ico              # 图标
-├── requirements.txt
-├── .env.template        # 环境变量模板（复制为 .env 后填 Key）
-└── 启动AI工作台.bat      # Windows 一键启动脚本
-```
-
-## 快速开始
-
-1. 安装依赖（建议用虚拟环境）：
-
+也可以手动运行（Windows / macOS / Linux）：
 ```bash
 python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-```
-
-2. 配置 Key：复制 `.env.template` 为 `.env`，只填你要用的那几家即可，没填的模型会自动跳过。
-
-3. 启动：
-
-```bash
+# Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
+python -m pip install -r requirements.txt
 python chat_web.py
 ```
+如果没有原来的 .env，将 .env.template 复制为 .env，填写所用平台的 Key。
 
-或者直接双击 `启动AI工作台.bat`，浏览器会打开 `http://127.0.0.1:7860`。
-
-4. 命令行版：
-
-```bash
-python chat_cli.py
-```
-
-5. 测试 Key 是否生效：
-
-```bash
-python test_all_models.py
-```
-
-## 安全说明
-
-- `.env` 已写入 `.gitignore`，**不会**被提交；仓库里只有 `.env.template` 空模板。
-- 虚拟环境 `.venv/`、生成图片 `outputs/`、IDE 配置 `.idea/` 同样已忽略。
-- 如果曾经把 Key 写进过代码或提交记录，请立刻去各平台后台吊销并重新生成。
-
-## 技术要点
-
-- `llm_caller.py` 对 openai / anthropic / google-generativeai 三个重型 SDK 做懒加载，只启动网页界面时不用等它们导入。
-- 除 `claude` / `gemini` 外，其余厂商都走 OpenAI 兼容协议，只差 `base_url` 和 Key，所以统一成一张配置表。
-- 网页端基于 Gradio，三种模式分别对应三个 Tab。
+## 操作
+- 单模型：点击陈列架上的品牌图标、箭头、刻度，或展开全部模型；识别图标始终与模型名称相邻。发送后按模型维持独立多轮上下文。
+- 多模型协作：点击图标或模型目录可添加/移除模型，选中的模型带勾；一次发送并行请求，答案并排呈现，不限于原有四个槽位。可能产生多笔 API 用量。
+- 专家会诊：先点击初答、审查、裁判角色区域，再选择对应模型；先初答，审查并行，最终裁判综合。
+- AI 画图：复用原 Seedream 文生图，支持 2K/3K/4K、水印设置、结果预览和下载。
+- 图片：上传、拖入或粘贴，最多四张；不支持视觉的模型显示跳过提示。
+- Enter 发送，Shift+Enter 换行。图片、模型结果与上下文不持久化到浏览器；新会话会清除本次页面会话。生成图仍保存原项目 outputs/images/。
+- 用户提供的参考作品仅作为视觉构图参考。模型品牌 Logo 来自 LobeHub Icons（MIT 代码许可；商标归各权利方所有），豆包使用官方公开头像，仅作本地模型识别。详见 web/assets/brands/SOURCES.md。同一品牌模型共用标识，名称区分版本。
+- 只监听本机 127.0.0.1，不提供公开部署。模型请求会发送至你所选模型供应商；请勿提供不应公开的信息。
+- 项目无需前端联网 CDN，不需要 Node 构建。可按原有方式修改 llm_caller.py 的 MODEL_CONFIG。

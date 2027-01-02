@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AI 工作台 · 思维陈列室</title><link rel="icon" href="/web/assets/favicon.svg"><link rel="stylesheet" href="/web/style.css"><script src="/web/app.js" defer></script></head>
+<body>
+<header class="top">
+  <a class="brand" href="/" aria-label="AI 工作台首页"><span class="brand-mark">A<span>i</span></span><span>思维陈列室<small>AI WORKBENCH</small></span></a>
+  <nav aria-label="工作模式">
+    <button class="nav active" data-mode="single">单模型<span>对话</span></button><button class="nav" data-mode="multi">多模型<span>协作</span></button><button class="nav" data-mode="consult">专家会诊</button><button class="nav" data-mode="image">AI 画图</button>
+  </nav>
+  <button id="new" class="quiet" title="清除当前会话"><span>＋</span> 新会话</button>
+</header>
+<main>
+<section class="intro"><div><p class="eyebrow"><span class="dot"></span> MODEL ATELIER / 模型工作台</p><h1 id="heading">选择你的<span>思考伙伴。</span></h1></div><p class="intro-copy" id="introCopy">每一种智能，都有自己的视角。<br>轻触模型角色，开启一场对话。</p></section>
+<section id="gallery" aria-label="模型陈列架">
+  <div class="stage"><div class="watermark left" aria-hidden="true">思<br>维</div><div class="watermark right" aria-hidden="true">共<br>创</div><div class="horizon"></div><div id="deck" class="deck" role="group" aria-label="选择模型"></div></div>
+  <div class="gallery-control"><button id="prev" class="arrow" aria-label="上一个模型">‹</button><div class="focused"><h2 id="modelName">DeepSeek</h2><p id="modelMeta"></p></div><button id="next" class="arrow" aria-label="下一个模型">›</button></div>
+  <div class="rail"><div class="rail-label"></div><div id="ticks" class="ticks" aria-label="切换浏览模型"></div><button id="all" class="text-btn" aria-expanded="false">全部模型 <span>↗</span></button></div>
+  <div id="catalog" class="catalog compact"></div>
+</section>
+<section class="workbench" id="workbench">
+  <div class="work-head"><div class="work-label"><span class="dot"></span><span id="workLabel">当前对话</span></div><div id="status" role="status" aria-live="polite"></div></div>
+  <div id="roles" class="roles" hidden><button data-role="initial">初答 <strong></strong></button><button data-role="reviewers">审查 <strong></strong></button><button data-role="judge">裁判 <strong></strong></button></div>
+  <div class="selected-line" id="selectedLine"><div id="selected"></div><span class="selection-hint" id="selectionHint"></span></div>
+  <div id="results" aria-live="polite"></div>
+  <form id="composer">
+    <div id="attachments" class="attachments"></div>
+    <label for="prompt" class="sr-only">输入消息</label><textarea id="prompt" placeholder="今天想一起探索什么？" rows="2"></textarea>
+    <div class="composer-tools"><div class="tools"><label id="attachLabel" class="attach" title="添加图片（也可粘贴或拖入）">＋ 图片<input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden></label><label id="thinkLabel" class="check"><input type="checkbox" id="think"> 显示思考过程</label><div id="imageOptions" hidden><label>尺寸 <select id="size"><option>2K</option><option>3K</option><option>4K</option></select></label><label class="check"><input type="checkbox" id="watermark"> 添加水印</label></div></div>
+    <button type="submit" class="send" id="send">发送消息 <span>↗</span></button></div>
+  </form>
+  <p class="bottom-note" id="sendHelp">Enter 发送 · Shift + Enter 换行 · 支持粘贴图片</p>
+</section></main>
+<footer><span>AI WORKBENCH · LOCAL STUDIO</span><span>模型服务与密钥配置沿用本地项目</span></footer>
+</body></html>
